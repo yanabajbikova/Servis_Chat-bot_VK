@@ -942,20 +942,54 @@ function showNotice(text, type='danger') {
     window.noticeTimer = setTimeout(() => box.style.display = 'none', 4500);
 
 }
+
+// Преобразование ошибки сервера в понятное сообщение
+function formatApiError(data, fallback='Операция не выполнена') {
+    if (!data) return fallback;
+
+    if (typeof data.detail === 'string') return data.detail;
+    if (typeof data.message === 'string') return data.message;
+
+    if (Array.isArray(data.detail)) {
+        const fields = {
+            username: 'логин',
+            email: 'email',
+            password: 'пароль'
+        };
+
+        return data.detail.map(item => {
+            const field = item.loc && item.loc.length ? item.loc[item.loc.length - 1] : '';
+            const fieldName = fields[field] || field || 'поле';
+            return `Проверьте поле: ${fieldName}`;
+        }).join('. ');
+    }
+
+    return fallback;
+}
+
 // Обработка общих действий интерфейса после авторизации
 // Выполнение запроса к серверу
 async function apiFetch(url, options={}) {
     const resp = await fetch(url, options);
     let data = {};
-    try { data = await resp.json(); } catch(e) { data = {}; }
-    if (!resp.ok) {
-        const msg = data.detail || data.message || `Ошибка запроса: ${resp.status}`;
-        throw new Error(msg);
-    }
 // Обработка ошибки серверного ответа
-    if (data.status === 'error') throw new Error(data.message || 'Операция не выполнена');
+    try {
+        data = await resp.json();
+    } catch(e) {
+        data = {};
+    }
+
+    if (!resp.ok) {
+        throw new Error(formatApiError(data, `Ошибка запроса: ${resp.status}`));
+    }
+
+    if (data.status === 'error') {
+        throw new Error(formatApiError(data, data.message || 'Операция не выполнена'));
+    }
+
     return data;
 }
+
 // Безопасный запуск операции
 async function runSafe(action, successText='') {
     try {
@@ -1001,13 +1035,34 @@ async function handleAuth() {
     const username = val('authUsername');
     const email = val('authEmail');
     const password = val('authPassword');
-    if (!username || !password) return showAuthError('Заполните логин и пароль');
+
+    if (!username || !password) {
+        return showAuthError('Заполните логин и пароль');
+    }
+
+    if (authMode === 'reg' && !email) {
+        return showAuthError('Заполните email');
+    }
+
+    if (authMode === 'reg' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return showAuthError('Введите корректный email');
+    }
+
     const endpoint = authMode === 'login' ? '/login' : '/register';
-    const body = authMode === 'login' ? {username, password} : {username, email, password};
+    const body = authMode === 'login'
+        ? {username, password}
+        : {username, email, password};
+
     try {
-// Отправка данных авторизации
-        const data = await apiFetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
-        if (authMode === 'reg') { showNotice('Администратор создан. Теперь войдите.', 'success'); switchAuth('login'); return; }
+        // Отправка данных авторизации
+        const data = await apiFetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+
+        if (authMode === 'reg') {
+            showNotice('Администратор создан. Теперь войдите.', 'success');
+            switchAuth('login');
+            return;
+        }
+
         localStorage.setItem('access_token', data.access_token);
         localStorage.setItem('current_user', JSON.stringify(data.user));
         location.reload();
@@ -1015,6 +1070,7 @@ async function handleAuth() {
         showAuthError(e.message || 'Ошибка авторизации');
     }
 }
+
 // Очистка сессии пользователя
 function logout() { localStorage.clear(); location.reload(); }
 
