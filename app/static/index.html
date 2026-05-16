@@ -359,7 +359,7 @@
         .scenario-card { cursor:pointer; transition:.12s ease; }
         .scenario-card:hover { border-color:var(--brand); background:#fbfdff; }
         .scenario-card.active { border-color:var(--brand)!important; background:var(--brand-soft); }
-
+ /* Общая область визуального редактора сценариев */
 
         .flow-editor-row { min-height:680px; }
         .flow-workspace { overflow:hidden; min-height:680px; }
@@ -429,6 +429,7 @@
             user-select:none;
             overflow:hidden;
         }
+/* Состояния визуального блока при перемещении и выборе */
         .flow-block:active { cursor:grabbing; }
         .flow-block.selected { border-color:var(--brand); box-shadow:0 12px 28px rgba(67,123,186,.22); }
         .flow-block.connect-source { border-color:#f59e0b; box-shadow:0 12px 28px rgba(245,158,11,.22); }
@@ -469,10 +470,12 @@
             font-size:.72rem;
             white-space:nowrap;
         }
+ /* Цветовое выделение специальных типов блоков */
         .flow-type-start { border-color:#b7e0a1; background:#f7fff2; color:#4c8e25; }
         .flow-type-operator { border-color:#ffc6cd; background:#fff6f7; color:#c81e32; }
         .flow-type-end { border-color:#cbd5e1; background:#f1f5f9; color:#475569; }
         .flow-connect-btn { border-radius:999px; padding:3px 9px; font-size:.74rem; }
+/* Боковая панель свойств и настроек сценария */
         .flow-side-panel { position:static; }
         .flow-side-column { display:grid; gap:16px; align-content:start; }
         .flow-side-column .card { width:100%; }
@@ -517,6 +520,7 @@
 </head>
 <body>
 
+<!-- Экран входа и регистрации пользователя -->
 <div id="authScreen" class="auth-bg">
     <div class="card auth-card p-4">
         <h3 class="fw-bold mb-1">Конструктор ВК-ботов</h3>
@@ -533,9 +537,10 @@
         <div id="authError" class="text-danger text-center small mt-3" style="display:none;"></div>
     </div>
 </div>
-
+<!-- Блок для вывода всплывающих уведомлений -->
 <div id="noticeBox" class="alert notice" role="alert"></div>
 
+<!-- Основной экран приложения после авторизации -->
 <div id="appScreen" class="layout" style="display:none;">
 <!-- Боковая панель управления -->
     <aside class="sidebar">
@@ -556,7 +561,7 @@
 <!-- Переход к настройке сообщений -->
             <a class="nav-link admin-only" onclick="showSection('settings', this)">Редактируемые сообщения</a>
         </nav>
-
+<!-- Информация о текущем пользователе и выход из системы -->
         <div class="mt-4 pt-3 border-top border-secondary">
             <div class="small text-secondary">Пользователь</div>
             <div class="fw-bold" id="userNameDisplay"></div>
@@ -577,6 +582,7 @@
 
 <!-- Раздел статистики -->
         <section id="section-dashboard" class="section active">
+<!-- Карточки основных статистических показателей -->
             <div class="row g-3 mb-3">
                 <div class="col-md-3"><div class="stat"><small>Всего сообщений</small><br><strong id="totalMsgs">0</strong></div></div>
                 <div class="col-md-3"><div class="stat"><small>Ответов бота</small><br><strong id="botAnswers">0</strong></div></div>
@@ -587,6 +593,7 @@
                 <div class="col-md-3"><div class="stat"><small>Средняя уверенность</small><br><strong id="avgConfidence">0</strong></div></div>
                 <div class="col-md-3"><div class="stat"><small>Активный callback</small><br><strong id="callbackStat" style="font-size:1rem;">—</strong></div></div>
             </div>
+<!-- Дополнительные аналитические блоки статистики -->
             <div class="row g-3">
                 <div class="col-lg-6"><div class="card p-3"><h5 class="fw-bold">Популярные вопросы</h5><div id="topQuestionsList" class="mt-2 text-muted">Нет данных</div></div></div>
                 <div class="col-lg-6"><div class="card p-3"><h5 class="fw-bold">Сообщения за 7 дней</h5><div id="messagesByDay" class="mt-2 text-muted">Нет данных</div></div></div>
@@ -612,6 +619,7 @@
                         </div>
                     </div>
                 </div>
+<!-- Список созданных ботов администратора -->
                 <div class="col-lg-7"><div class="card p-3"><h5 class="fw-bold">Мои боты</h5><div id="botsList"></div></div></div>
             </div>
         </section>
@@ -632,6 +640,7 @@
                         <label class="small fw-bold">Интент</label>
                         <select id="ruleIntentSelect" class="form-select mb-2"><option value="">Не привязывать</option></select>
                         <div class="small text-muted mb-2">Необязательно</div>
+<!-- Текст автоматического ответа из базы знаний -->
                         <label class="small fw-bold">Ответ бота</label>
                         <textarea id="answer" class="form-control mb-3" rows="6" placeholder="Текст, который бот отправит пользователю"></textarea>
                         <div class="d-flex gap-2">
@@ -639,6 +648,7 @@
                             <button id="ruleSubmitBtn" class="btn btn-brand w-100" onclick="saveRule()">Сохранить</button>
                         </div>
                     </div>
+<!-- Управление категориями базы знаний -->
                     <div class="card p-3">
                         <h5 class="fw-bold">Категории</h5>
                         <input type="hidden" id="editCatOldName">
@@ -743,6 +753,7 @@
                         <div>
                             <h5 class="fw-bold mb-0">Добавить блок</h5>
                         </div>
+<!-- Кнопки добавления новых блоков сценария -->
                         <div class="d-flex gap-2 flex-wrap">
                             <button class="btn btn-sm btn-brand" onclick="createFlowNode('message', true)">Начало</button>
                             <button class="btn btn-sm btn-light" onclick="createFlowNode('message')">Сообщение</button>
@@ -750,7 +761,7 @@
                             <button class="btn btn-sm btn-light" onclick="createFlowNode('operator')">Оператор</button>
                             <button class="btn btn-sm btn-light" onclick="createFlowNode('end')">Конец</button>
                         </div>
-
+<!-- Запуск проверки корректности построенного сценария -->
                         <div class="ms-auto">
                             <button class="btn btn-sm btn-success" onclick="validateFlow(true)">Проверить</button>
                         </div>
@@ -792,7 +803,7 @@
                                 <input type="hidden" id="scenarioNodeId">
                                 <label class="small fw-bold">Название блока</label>
                                 <input id="scenarioTitle" class="form-control mb-2" placeholder="Например: Главное меню" oninput="markFlowDirty()">
-
+<!-- Выбор логического типа блока сценария -->
                                 <label class="small fw-bold">Тип блока</label>
                                 <select id="scenarioType" class="form-select mb-2" onchange="markFlowDirty(); renderScenarioPreview();">
                                     <option value="message">Сообщение</option>
@@ -803,7 +814,7 @@
 
                                 <label class="small fw-bold">Текст бота</label>
                                 <textarea id="scenarioMessage" class="form-control mb-2" rows="6" placeholder="Что бот отправит пользователю" oninput="markFlowDirty(); renderScenarioPreview();"></textarea>
-
+<!-- Настройка начального блока для главного меню VK -->
                                 <label class="d-flex gap-2 align-items-center mb-3 border rounded p-2 bg-light">
                                     <input id="scenarioIsStart" type="checkbox" onchange="markFlowDirty()">
                                     <span class="small"><b>Начало</b><br><span class="text-muted">Показывать кнопкой в главном меню VK</span></span>
@@ -931,6 +942,7 @@ function showNotice(text, type='danger') {
     window.noticeTimer = setTimeout(() => box.style.display = 'none', 4500);
 
 }
+// Обработка общих действий интерфейса после авторизации
 // Выполнение запроса к серверу
 async function apiFetch(url, options={}) {
     const resp = await fetch(url, options);
