@@ -233,7 +233,7 @@ async def register(req: RegisterRequest):
         role="admin"
     )
     if not user_id:
-        return {"status": "error", "message": "Такой логин или email уже существует"}
+        return {"status": "error", "message": "Такой email уже существует"}
     return {"status": "success", "user_id": user_id}
 
 # Авторизация пользователя
@@ -343,7 +343,7 @@ async def update_operator(operator_id: int, req: OperatorUpdateRequest, user=Dep
         password_hash=password_hash,
     )
     if ok is None:
-        raise HTTPException(status_code=400, detail="Логин или email уже используется")
+        raise HTTPException(status_code=400, detail="email уже используется")
     if not ok:
         raise HTTPException(status_code=404, detail="Оператор не найден")
     return {"status": "success"}
@@ -652,6 +652,7 @@ async def send_vk_message(bot: dict, peer_id: str, message: str, keyboard: Optio
         async with httpx.AsyncClient(timeout=15) as client:
             resp = await client.post("https://api.vk.com/method/messages.send", params=params)
             data = resp.json()
+            print("VK SEND RESPONSE:", data)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"VK недоступен: {exc}")
 

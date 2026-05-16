@@ -530,7 +530,7 @@
             <li class="nav-item"><button id="regTab" class="nav-link" onclick="switchAuth('reg')">Регистрация</button></li>
         </ul>
 <!-- Поля формы авторизации -->
-        <input id="authUsername" class="form-control mb-2" placeholder="Логин или email">
+        <input id="authUsername" class="form-control mb-2" placeholder="Логин">
         <input id="authEmail" class="form-control mb-2" placeholder="Email" style="display:none;">
         <input id="authPassword" class="form-control mb-3" type="password" placeholder="Пароль">
         <button id="authBtn" class="btn btn-brand w-100 py-2" onclick="handleAuth()">Войти</button>
@@ -1014,6 +1014,8 @@ function setVal(id, value) { const el = document.getElementById(id); if(el) el.v
 function escapeHtml(s) { return String(s ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
 // Экранирование значения атрибута
 function escapeAttr(s) { return escapeHtml(s).replace(/`/g, '&#96;'); }
+// Сокращение длинного текста для отображения в таблице
+function shortText(s, max=120) {const text = String(s ?? '').trim(); if (!text) return '—'; return text.length > max ? text.slice(0, max) + '…' : text;}
 // Проверка выбранного флажка
 function checked(id) { const el = document.getElementById(id); return !!(el && el.checked); }
 // Установка состояния флажка
@@ -1278,7 +1280,7 @@ async function loadRules() {
     const data = await runSafe(() => apiFetch(`/rules?bot_id=${activeBotId}&search=${search}&category=${category}`, {headers: authHeaders()}));
     if (!data) return;
     window.currentRules = data.rules || [];
-    document.getElementById('rulesTable').innerHTML = (data.rules || []).map(r => `<tr><td><b>${escapeHtml(r.keyword)}</b></td><td><span class="badge bg-light text-primary border">${escapeHtml(r.category)}</span></td><td>${r.intent_name ? `<span class="badge bg-light text-success border">${escapeHtml(r.intent_name)}</span>` : '<span class="text-muted">—</span>'}</td><td class="text-truncate" style="max-width:320px;">${escapeHtml(r.answer)}</td><td class="text-end admin-only"><button class="btn btn-sm btn-light" onclick="editRule(${r.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-light text-danger" onclick="deleteRule(${r.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="5" class="text-muted">Ответов пока нет.</td></tr>';
+    document.getElementById('rulesTable').innerHTML = (data.rules || []).map(r => `<tr><td><b>${escapeHtml(r.keyword)}</b></td><td><span class="badge bg-light text-primary border">${escapeHtml(r.category)}</span></td><td>${r.intent_name ? `<span class="badge bg-light text-success border">${escapeHtml(r.intent_name)}</span>` : '<span class="text-muted">—</span>'}</td><td style="max-width:380px;"><div class="small">${escapeHtml(shortText(r.answer, 130))}</div>${String(r.answer || '').length > 130 ? `<details><summary class="text-primary small mt-1" style="cursor:pointer;">Показать полностью</summary><div class="mt-2 small border rounded p-2 bg-light">${escapeHtml(r.answer)}</div></details>` : ''}</td><td class="text-end admin-only"><button class="btn btn-sm btn-light" onclick="editRule(${r.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-light text-danger" onclick="deleteRule(${r.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="5" class="text-muted">Ответов пока нет.</td></tr>';
     // Применение прав администратора к таблице
     document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin()));
     document.querySelectorAll('.operator-readonly').forEach(el => el.classList.toggle('hidden', isAdmin()));
@@ -1346,7 +1348,7 @@ function renderIntentsTable() {
         : () => '<td class="text-end admin-only"></td>';
 
     // Заполнение таблицы интентов для администратора и оператора
-    table.innerHTML = filtered.map(i => `<tr><td><b>${escapeHtml(i.name)}</b></td><td class="text-truncate" style="max-width:260px;">${escapeHtml(i.examples || '')}</td><td class="text-truncate" style="max-width:260px;">${escapeHtml(i.response || '')}</td>${actionColumn(i)}</tr>`).join('') || '<tr><td colspan="4" class="text-muted">Интентов не найдено.</td></tr>';
+    table.innerHTML = filtered.map(i => `<tr><td><b>${escapeHtml(i.name)}</b></td><td style="max-width:300px;"><div class="small">${escapeHtml(shortText(i.examples, 100))}</div>${String(i.examples || '').length > 100 ? `<details><summary class="text-primary small mt-1" style="cursor:pointer;">Показать полностью</summary><div class="mt-2 small border rounded p-2 bg-light">${escapeHtml(i.examples || '')}</div></details>` : ''}</td><td style="max-width:300px;"><div class="small">${escapeHtml(shortText(i.response, 100))}</div>${String(i.response || '').length > 100 ? `<details><summary class="text-primary small mt-1" style="cursor:pointer;">Показать полностью</summary><div class="mt-2 small border rounded p-2 bg-light">${escapeHtml(i.response || '—')}</div></details>` : ''}</td>${actionColumn(i)}</tr>`).join('') || '<tr><td colspan="4" class="text-muted">Интентов не найдено.</td></tr>';
     document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin()));
 }
 
